@@ -4,7 +4,7 @@ A learning project exploring rigid 3D point cloud alignment using Python and Ope
 
 ## Current status
 
-Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The repository owner also executed the full 120-run synthetic benchmark locally and published the raw measurements, statistical summary and figures.
+Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The repository owner also executed the full 120-run synthetic benchmark locally and published the raw measurements, statistical summary and figures. Real-scan ICP refinement has also been executed locally and documented below.
 
 ## Registration example
 
@@ -108,12 +108,35 @@ Neither method was consistently faster across conditions. P2L had substantial ru
 - Figures show mean ± sample standard deviation, not confidence intervals.
 - These are descriptive comparisons, not statistically established superiority. The experiment uses one synthetic shape family, target-only Gaussian noise, a fixed initial misalignment and correspondence threshold, and no real sensor scans.
 
+## Real-world scan registration
+
+The real-scan experiment uses scans 0 and 1 from Open3D's DemoICPPointClouds dataset and the approximate initial transformation from the official ICP tutorial. Both methods use voxel size 0.02, correspondence threshold 0.04 and at most 100 ICP iterations. After downsampling, the source contains 27,211 points and the target contains 19,137 points.
+
+```bash
+python real_scans.py
+```
+
+Open3D downloads the dataset on the first run.
+
+![Initial alignment and ICP refinements on real scans](results/real_scans/alignment.png)
+
+| Method | Fitness | Inlier RMSE | ICP (ms) | Normals (ms) | Total (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial alignment | 0.313072 | 0.022801 | — | — | — |
+| Point-to-point | 0.648083 | 0.010860 | 142.71 | 0 | 142.71 |
+| Point-to-plane | 0.647642 | 0.010856 | 31.16 | 13.02 | 44.19 |
+
+Both refinements approximately doubled fitness and reduced inlier RMSE by 52%. Point-to-plane achieved similar correspondence quality with a 3.23x total runtime speedup relative to point-to-point in this single run, including normal estimation. Partial overlap and the correspondence threshold affect fitness. No validated ground-truth pose was used, so the metrics do not establish absolute pose accuracy. Timings exclude data loading, downsampling and visualization; repeated trials would be necessary for a reliable timing comparison.
+
+[Measured metrics](results/real_scans/metrics.csv) · [Real-scan implementation](real_scans.py)
+
 ## Contributions and next steps
 
-The repository owner configured the local Python environment, executed the baseline and systematic experiments, studied rigid transformations and ICP objectives, and published the measured outputs. Initial source code and documentation were developed with AI assistance.
+The repository owner configured the local Python environment, executed the baseline, systematic and real-scan experiments, studied rigid transformations and ICP objectives, and published the measured outputs. Initial source code and documentation were developed with AI assistance.
 
 - Evaluate sensitivity to correspondence threshold and larger initial misalignments.
-- Test registration on real-world point clouds.
+- Investigate feature-based global registration (FPFH and RANSAC) followed by ICP refinement.
+- Repeat real-scan timing measurements and assess additional scan pairs.
 - Investigate convergence and runtime variability.
 
 ## Reference
