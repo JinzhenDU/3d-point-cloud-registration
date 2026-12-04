@@ -4,7 +4,11 @@ A learning project exploring rigid 3D point cloud alignment using Python and Ope
 
 ## Current status
 
-Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The larger benchmark is implemented but not yet validated.
+Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The repository owner also executed the full 120-run synthetic benchmark locally and published the raw measurements, statistical summary and figures.
+
+## Registration example
+
+![Measured noise-free point-to-point alignment](results/point-to-point_noise0.0_seed42.png)
 
 ## Method
 
@@ -64,12 +68,53 @@ Outputs in `results/benchmark/`:
 
 The benchmark overwrites files in its output directory; use `--output` for separate runs. Runtime excludes cloud generation and plotting. Random seeds vary geometry and noise, so timing variation combines dataset and execution effects.
 
-## Next steps
+## Benchmark results
 
-- Run and verify the systematic benchmark.
-- Analyze accuracy, runtime and failure cases.
-- Evaluate larger initial misalignments and real-world scans.
-- Document independently reproduced results and personal contributions.
+The following means are calculated from 10 paired seeds per noise level. P2P denotes point-to-point ICP and P2L denotes point-to-plane ICP.
+
+| Noise SD | P2P rotation (deg) | P2L rotation (deg) | P2P translation | P2L translation | P2P total (ms) | P2L total (ms) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.0000 | 0.0000 | ~0 | ~0 | 5.81 | 2.30 |
+| 0.005 | 0.0199 | 0.0553 | 0.000211 | 0.000354 | 5.28 | 18.07 |
+| 0.01 | 0.0433 | 0.1558 | 0.000460 | 0.000962 | 4.48 | 24.93 |
+| 0.02 | 0.1932 | 0.3486 | 0.001575 | 0.002828 | 6.12 | 9.11 |
+| 0.05 | 2.3605 | 1.3853 | 0.014207 | 0.011392 | 13.22 | 5.35 |
+| 0.1 | 6.9388 | 6.2502 | 0.050883 | 0.044200 | 11.46 | 6.68 |
+
+### Pose accuracy
+
+![Rotation error versus noise](results/benchmark/rotation_deg.png)
+
+![Translation error versus noise](results/benchmark/translation.png)
+
+P2P had lower mean pose errors at noise levels 0.005–0.02, while P2L had lower mean pose errors at 0.05 and 0.1. At noise SD 0.05, the mean rotation error of P2L was approximately 41% lower. Both methods deteriorated with increasing noise.
+
+### Inlier RMSE and fitness
+
+![Inlier RMSE versus noise](results/benchmark/rmse.png)
+
+Inlier RMSE was similar for both methods. Fitness was 1.0 in every recorded run despite increasing pose errors. Thus, fitness alone did not distinguish alignment accuracy in this setup; the correspondence threshold of 0.15 may contribute to this saturation. Ground-truth pose errors provide an additional measure of registration quality.
+
+### Runtime
+
+![Total registration runtime versus noise](results/benchmark/total_ms.png)
+
+Neither method was consistently faster across conditions. P2L had substantial runtime variation at noise SD 0.01 (ICP-only mean 23.85 ms, sample SD 27.86 ms). Total runtime includes normal estimation for P2L. These timings are specific to the local machine and workload.
+
+### Data and limitations
+
+- [Raw measurements (120 runs)](results/benchmark/runs.csv)
+- [Statistical summary](results/benchmark/summary.csv)
+- Figures show mean ± sample standard deviation, not confidence intervals.
+- These are descriptive comparisons, not statistically established superiority. The experiment uses one synthetic shape family, target-only Gaussian noise, a fixed initial misalignment and correspondence threshold, and no real sensor scans.
+
+## Contributions and next steps
+
+The repository owner configured the local Python environment, executed the baseline and systematic experiments, studied rigid transformations and ICP objectives, and published the measured outputs. Initial source code and documentation were developed with AI assistance.
+
+- Evaluate sensitivity to correspondence threshold and larger initial misalignments.
+- Test registration on real-world point clouds.
+- Investigate convergence and runtime variability.
 
 ## Reference
 
