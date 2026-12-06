@@ -4,7 +4,7 @@ A learning project exploring rigid 3D point cloud alignment using Python and Ope
 
 ## Current status
 
-Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The repository owner also executed the full 120-run synthetic benchmark locally and published the raw measurements, statistical summary and figures. Real-scan ICP refinement has also been executed locally and documented below.
+Initial implementation developed with AI assistance. Both ICP methods were run locally by the repository owner on Ubuntu using Open3D 0.19.0, NumPy 1.26.4 and Matplotlib 3.11.2. Four baseline runs are documented below. The repository owner also executed the full 120-run synthetic benchmark locally and published the raw measurements, statistical summary and figures. Real-scan ICP refinement and a ten-seed FPFH–RANSAC–ICP benchmark have also been executed locally and documented below.
 
 ## Registration example
 
@@ -130,12 +130,41 @@ Both refinements approximately doubled fitness and reduced inlier RMSE by 52%. P
 
 [Measured metrics](results/real_scans/metrics.csv) · [Real-scan implementation](real_scans.py)
 
+## Global registration without a supplied initial pose
+
+The pipeline uses voxel downsampling, normal estimation, FPFH descriptors and feature-based RANSAC, followed by point-to-plane ICP. It uses the same real scan pair as the local ICP experiment but does not use the tutorial's initial transformation.
+
+```bash
+python global_registration.py
+for seed in {42..51}; do
+    python global_registration.py --seed "$seed" --output "results/global_benchmark/seed_$seed"
+done
+```
+
+Coarse voxel size: 0.05; fine voxel size: 0.02; common evaluation threshold: 0.04. RANSAC uses a coarse correspondence threshold of 0.075 and up to 100,000 iterations. All three stages are evaluated on the same fine-resolution clouds.
+
+![Global registration example, benchmark seed 42](results/global_benchmark/seed_42/alignment.png)
+
+### Ten-seed repeatability benchmark
+
+Means ± sample standard deviations from the published CSV files (fitness expressed as a percentage).
+
+| Stage | Fitness (%) | Inlier RMSE |
+| --- | ---: | ---: |
+| Unaligned | 8.3385 ± 0.0000 | 0.024860096 ± 1.156e-18 |
+| RANSAC | 60.1893 ± 4.4862 | 0.019240308 ± 2.198e-3 |
+| RANSAC + ICP | 64.7642 ± 0.0000 | 0.010841334 ± 1.635e-7 |
+
+Final fitness was identical in all ten trials (17,623 inlier correspondences); final inlier RMSE varied only slightly. Mean total processing time was 203.61 ± 19.64 ms (range 183.78–249.30 ms), excluding data loading, evaluation and visualization. RANSAC coarse fitness varied from 51.43% to 64.75%. These observations support repeatability of the final metrics on this scan pair, not general robustness or ground-truth pose accuracy. Parallel randomized computation may vary even with a fixed seed.
+
+[Combined metrics](results/global_benchmark/combined_metrics.csv) · [Combined timings](results/global_benchmark/combined_timings.csv) · [Implementation](global_registration.py)
+
 ## Contributions and next steps
 
-The repository owner configured the local Python environment, executed the baseline, systematic and real-scan experiments, studied rigid transformations and ICP objectives, and published the measured outputs. Initial source code and documentation were developed with AI assistance.
+The repository owner configured the local Python environment, executed the baseline, systematic, real-scan and global registration experiments, studied rigid transformations and ICP objectives, and published the measured outputs. Initial source code and documentation were developed with AI assistance.
 
 - Evaluate sensitivity to correspondence threshold and larger initial misalignments.
-- Investigate feature-based global registration (FPFH and RANSAC) followed by ICP refinement.
+- Evaluate global registration across additional scan pairs and validated reference poses.
 - Repeat real-scan timing measurements and assess additional scan pairs.
 - Investigate convergence and runtime variability.
 
