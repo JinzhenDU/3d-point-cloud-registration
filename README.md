@@ -157,6 +157,16 @@ Means ± sample standard deviations from the published CSV files (fitness expres
 
 Final fitness was identical in all ten trials (17,623 inlier correspondences); final inlier RMSE varied only slightly. Mean total processing time was 203.61 ± 19.64 ms (range 183.78–249.30 ms), excluding data loading, evaluation and visualization. RANSAC coarse fitness varied from 51.43% to 64.75%. These observations support repeatability of the final metrics on this scan pair, not general robustness or ground-truth pose accuracy. Parallel randomized computation may vary even with a fixed seed.
 
+### Benchmark figures
+
+Regenerate the following plots using `python plot_global_benchmark.py` after the combined CSV files are available.
+
+![Fitness across ten seeds](results/global_benchmark/fitness_by_seed.png)
+
+![Inlier RMSE across ten seeds](results/global_benchmark/rmse_by_seed.png)
+
+![Processing time by seed](results/global_benchmark/runtime_by_seed.png)
+
 [Combined metrics](results/global_benchmark/combined_metrics.csv) · [Combined timings](results/global_benchmark/combined_timings.csv) · [Implementation](global_registration.py)
 
 ## Contributions and next steps
