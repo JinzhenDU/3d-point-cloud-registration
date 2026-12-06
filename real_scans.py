@@ -40,8 +40,19 @@ def plot_comparison(source, target, transforms, path):
         ax.set_box_aspect((1, 1, 1))
         ax.view_init(elev=25, azim=-60)
         ax.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=160)
+    fig.subplots_adjust(
+            left=0.02,
+            right=0.98,
+            bottom=0.08,
+            top=0.88,
+            wspace=0.15
+        )
+    fig.savefig(
+            path,
+            dpi=160,
+            bbox_inches="tight",
+            pad_inches=0.3
+        )
     plt.close(fig)
 
 
